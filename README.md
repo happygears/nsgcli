@@ -81,6 +81,11 @@ tar -ztvf dist/*.tar.gz
 
 ## NetSpyGlass Backend API Reference
 
+Operator procedures that use these tools on the clusters (agent restarts, configuration pushes,
+heap dumps, alert silences during maintenance) are in the workspace playbooks
+[NSG Agents](https://github.com/happygears/nsg-workspace/blob/main/docs/operations/nsg-agents.md) and
+[Monitoring, Alert Silences And Status Page](https://github.com/happygears/nsg-workspace/blob/main/docs/operations/monitoring-and-status.md#alert-silences).
+
 The CLI tools wrap NetSpyGlass REST API endpoints. You can execute these endpoints directly using `curl` with standard environment variables:
 
 ```bash
