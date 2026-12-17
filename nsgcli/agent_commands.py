@@ -66,6 +66,14 @@ snmp:    run snmp get or snmp walk command
 
             agent <agent_name> snmpget  10.0.0.1 .1.3.6.1.2.1.1.2.0
 
+snmp_purge: remove the SNMPv3 engine ID, engine boots/time and localized users the agent has
+        cached for the device, so that the next request rediscovers the device's engine ID.
+        Use 'all' in place of the agent name to purge on every agent in the device's region.
+
+        Example:
+
+            agent <agent_name> snmp_purge 10.0.0.1
+
 set_property:    set (or query) value of JVM system property
 
         Arguments:
@@ -320,6 +328,20 @@ class AgentCommands(sub_command.SubCommand, object):
         """
 
         self.snmp_command('snmpwalk', args)
+
+    def do_snmp_purge(self, arg):
+        """
+        Remove the SNMPv3 engine ID, engine boots/time and localized users the agent has cached
+        for the device, so that the next request rediscovers the device's engine ID.
+
+        agent <agent_name> snmp_purge <address>
+        """
+        args = arg.split()
+        if len(args) != 1:
+            print('usage: agent <agent_name> snmp_purge <address>')
+            return
+        request = CMD_TEMPLATE_URL_WITH_AGENT.format(self.netid, 'snmp_purge', self.agent_name, 'address=' + args[0])
+        self.common_command(request, method='PUT', hide_errors=False)
 
     def do_set_property(self, arg):
         """

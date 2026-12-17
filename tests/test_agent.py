@@ -76,6 +76,26 @@ class AgentTestCase(unittest.TestCase):
         actual = run_with_lines('agent carrier-docker snmpwalk 10.0.15.150 .1', SNMPWALK_LINES, nsgcli)
         self.assertEqual(actual, ['carrier-docker | .1.3.6.1.2.1.1.1.0 = STRING: Linux'])
 
+    def test_snmp_purge(self):
+        reply = snmpwalk_chunk('removed cached SNMPv3 engine ID 80:00:0a:4c:03:9c:5a:80:16:cd:db (length 11) for '
+                               '185.45.10.35/161; engine time removed; localized USM users removed: 1')
+        with mock.patch.object(Session, 'put') as mock_put:
+            mock_resp = testutils.mock_response(200, b'', None)
+            mock_resp.iter_lines = mock.Mock(return_value=['[' + reply, ']'])
+            mock_put.return_value = mock_resp
+            actual = testutils.run_cmd(testutils.get_nsgcli(), 'agent carrier-docker snmp_purge 185.45.10.35')
+        self.assertEqual(mock_put.call_args[0][0],
+                         'https://base_url/apiv3/net/1/exec/snmp_purge/agent/carrier-docker?address=185.45.10.35')
+        self.assertEqual(actual.splitlines(), [
+            'removed cached SNMPv3 engine ID 80:00:0a:4c:03:9c:5a:80:16:cd:db (length 11) for 185.45.10.35/161; '
+            'engine time removed; localized USM users removed: 1'])
+
+    def test_snmp_purge_requires_address(self):
+        with mock.patch.object(Session, 'put') as mock_put:
+            actual = testutils.run_cmd(testutils.get_nsgcli(), 'agent carrier-docker snmp_purge')
+        self.assertEqual(actual, 'usage: agent <agent_name> snmp_purge <address>')
+        mock_put.assert_not_called()
+
     def test_agent_prefix_never(self):
         nsgcli = NsgCLI(base_url='https://base_url', token='token', netid=1, agent_prefix='never')
         actual = run_with_lines('agent all snmpwalk 10.0.15.150 .1', SNMPWALK_LINES, nsgcli)
